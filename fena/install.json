@@ -1,0 +1,7 @@
+{
+  "name": "Fena Payments",
+  "version": "2.2.0",
+  "author": "Fena Ltd",
+  "link": "https://www.fena.co",
+  "instruction": "Upload as fena.ocmod.zip (do not rename). Uninstall any prior Fena install first. Enable under Extensions \u2192 Payments. Configure UK/EUR receiver banks and copy webhook/redirect URLs into Fena."
+}

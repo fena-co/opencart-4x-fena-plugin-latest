@@ -1,0 +1,654 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-payment" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <form id="form-payment" action="{{ save }}" method="post" data-oc-toggle="ajax">
+      <input type="hidden" name="payment_fena_mode" value="0">
+
+      <link rel="stylesheet" type="text/css" href="../extension/fena/admin/view/stylesheet/fena_admin.css" />
+      <div class="fena-admin" id="fena-admin-settings">
+        <div class="fena-admin-hero">
+          <div class="fena-admin-hero__brand">
+            <div class="fena-admin-hero__mark">
+              <img src="{{ logo_url }}" alt="Fena" />
+            </div>
+            <div>
+              <h2 class="fena-admin-hero__title">Fena Payments</h2>
+              <p class="fena-admin-hero__sub">Connect your Fena terminal and assign a receiver bank to every currency you want to accept.</p>
+            </div>
+          </div>
+          <div class="fena-admin-hero__actions">
+            <a class="fena-btn fena-btn--ghost" href="{{ support_mail }}">Need help? Create a support ticket</a>
+          </div>
+        </div>
+
+        <div class="fena-card">
+          <div class="fena-card__header">
+            <div>
+              <h3 class="fena-card__title">Store endpoints</h3>
+              <p class="fena-card__desc">Add these URLs in your Fena dashboard. Copy them exactly as shown.</p>
+            </div>
+          </div>
+          <div class="fena-card__body">
+            <div class="fena-url-grid">
+              <div class="fena-url-item">
+                <div class="fena-url-item__label">
+                  <span>Webhook URL</span>
+                  <button type="button" class="fena-btn fena-btn--outline fena-btn--sm fena-copy-btn" data-copy="{{ notification_url }}">Copy</button>
+                </div>
+                <pre class="fena-url-item__value">{{ notification_url }}</pre>
+              </div>
+              <div class="fena-url-item">
+                <div class="fena-url-item__label">
+                  <span>Redirect URL</span>
+                  <button type="button" class="fena-btn fena-btn--outline fena-btn--sm fena-copy-btn" data-copy="{{ redirect_url }}">Copy</button>
+                </div>
+                <pre class="fena-url-item__value">{{ redirect_url }}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fena-card">
+          <div class="fena-card__header">
+            <div>
+              <h3 class="fena-card__title">Terminal credentials</h3>
+              <p class="fena-card__desc">Validate your Integration ID and Secret to load verified receiver bank accounts (including Sandbox).</p>
+            </div>
+          </div>
+          <div class="fena-card__body">
+            <div class="fena-field-grid">
+              <div class="fena-field">
+                <label for="payment_fena_api">{{ text_terminal_id }}</label>
+                <input type="text" name="payment_fena_api" id="payment_fena_api" value="{{ payment_fena_api }}" autocomplete="off" />
+              </div>
+              <div class="fena-field">
+                <label for="payment_fena_secret">{{ text_secret_key }}</label>
+                <input type="password" name="payment_fena_secret" id="payment_fena_secret" value="{{ payment_fena_secret }}" autocomplete="off" />
+              </div>
+              <div class="fena-field fena-field--full">
+                <div class="fena-validate-row">
+                  <button type="button" class="fena-btn fena-btn--primary" id="fena-validate-terminals">
+                    <span class="fena-btn__spinner" aria-hidden="true"></span>
+                    <span class="fena-btn__label">Validate terminals &amp; fetch banks</span>
+                  </button>
+                  <div class="fena-status" id="fena-validate-status" role="status" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fena-card">
+          <div class="fena-card__header">
+            <div>
+              <h3 class="fena-card__title">Currency &amp; receiver banks</h3>
+              <p class="fena-card__desc">Enable each currency you accept and assign its matching receiver bank. Checkout uses the order currency to select the exact bank.</p>
+            </div>
+          </div>
+          <div class="fena-card__body">
+            <div class="fena-modes" role="radiogroup" aria-label="{{ text_currency_mode }}">
+              <label class="fena-mode">
+                <input type="radio" name="payment_fena_currency_mode" id="fena_mode_uk" value="uk"{% if payment_fena_currency_mode == 'uk' or not payment_fena_currency_mode %} checked{% endif %} />
+                <span class="fena-mode__body">
+                  <strong>{{ text_mode_uk }}</strong>
+                  <span>Accept enabled GBP payments only.</span>
+                </span>
+              </label>
+              <label class="fena-mode">
+                <input type="radio" name="payment_fena_currency_mode" id="fena_mode_eur" value="eur"{% if payment_fena_currency_mode == 'eur' %} checked{% endif %} />
+                <span class="fena-mode__body">
+                  <strong>{{ text_mode_eur }}</strong>
+                  <span>Accept the enabled European currencies below.</span>
+                </span>
+              </label>
+              <label class="fena-mode">
+                <input type="radio" name="payment_fena_currency_mode" id="fena_mode_auto" value="auto"{% if payment_fena_currency_mode == 'auto' %} checked{% endif %} />
+                <span class="fena-mode__body">
+                  <strong>{{ text_mode_auto }}</strong>
+                  <span>Match every order currency to its own receiver bank.</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="fena-currency-groups">
+              <section class="fena-currency-group" id="fena-group-gbp">
+                <div class="fena-currency-group__header"><strong>UK bank</strong></div>
+                <div class="fena-currency-grid fena-currency-grid--gbp">
+                  {% set card = fena_currency_cards['GBP'] %}
+                  <article class="fena-currency-card{% if card.enabled %} is-enabled{% endif %}" data-fena-currency="GBP">
+                    <label class="fena-currency-card__toggle" for="fena_enable_gbp">
+                      <input type="checkbox" id="fena_enable_gbp" data-fena-currency-enable="GBP" value="1"{% if card.enabled %} checked{% endif %} />
+                      <span class="fena-currency-card__identity"><strong>GBP</strong><span>British Pound</span></span>
+                      <span class="fena-currency-card__region">United Kingdom</span>
+                    </label>
+                    <div class="fena-currency-card__bank" data-fena-currency-bank{% if not card.enabled %} hidden{% endif %}>
+                      <label for="fena_dropdown_gbp">GBP receiver bank</label>
+                      <select id="fena_dropdown_gbp" data-fena-currency-select="GBP">
+                        {% if card.id %}
+                        <option value="{{ card.id }}" data-name="{{ card.name }}" selected>{{ card.name|default(card.id) }}</option>
+                        {% else %}
+                        <option value="">Validate terminals to load GBP banks…</option>
+                        {% endif %}
+                      </select>
+                    </div>
+                  </article>
+                </div>
+              </section>
+              <section class="fena-currency-group" id="fena-group-eu">
+                <div class="fena-currency-group__header"><strong>European banks</strong></div>
+                <div class="fena-currency-grid">
+              {% set card = fena_currency_cards['EUR'] %}
+              <article class="fena-currency-card{% if card.enabled %} is-enabled{% endif %}" data-fena-currency="EUR">
+                <label class="fena-currency-card__toggle" for="fena_enable_eur">
+                  <input type="checkbox" id="fena_enable_eur" data-fena-currency-enable="EUR" value="1"{% if card.enabled %} checked{% endif %} />
+                  <span class="fena-currency-card__identity"><strong>EUR</strong><span>Euro</span></span>
+                  <span class="fena-currency-card__region">Eurozone</span>
+                </label>
+                <div class="fena-currency-card__bank" data-fena-currency-bank{% if not card.enabled %} hidden{% endif %}>
+                  <label for="fena_dropdown_eur">EUR receiver bank</label>
+                  <select id="fena_dropdown_eur" data-fena-currency-select="EUR">
+                    {% if card.id %}
+                    <option value="{{ card.id }}" data-name="{{ card.name }}" selected>{{ card.name|default(card.id) }}</option>
+                    {% else %}
+                    <option value="">Validate terminals to load EUR banks…</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </article>
+              {% set card = fena_currency_cards['SEK'] %}
+              <article class="fena-currency-card{% if card.enabled %} is-enabled{% endif %}" data-fena-currency="SEK">
+                <label class="fena-currency-card__toggle" for="fena_enable_sek">
+                  <input type="checkbox" id="fena_enable_sek" data-fena-currency-enable="SEK" value="1"{% if card.enabled %} checked{% endif %} />
+                  <span class="fena-currency-card__identity"><strong>SEK</strong><span>Swedish Krona</span></span>
+                  <span class="fena-currency-card__region">Sweden</span>
+                </label>
+                <div class="fena-currency-card__bank" data-fena-currency-bank{% if not card.enabled %} hidden{% endif %}>
+                  <label for="fena_dropdown_sek">SEK receiver bank</label>
+                  <select id="fena_dropdown_sek" data-fena-currency-select="SEK">
+                    {% if card.id %}
+                    <option value="{{ card.id }}" data-name="{{ card.name }}" selected>{{ card.name|default(card.id) }}</option>
+                    {% else %}
+                    <option value="">Validate terminals to load SEK banks…</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </article>
+              {% set card = fena_currency_cards['CZK'] %}
+              <article class="fena-currency-card{% if card.enabled %} is-enabled{% endif %}" data-fena-currency="CZK">
+                <label class="fena-currency-card__toggle" for="fena_enable_czk">
+                  <input type="checkbox" id="fena_enable_czk" data-fena-currency-enable="CZK" value="1"{% if card.enabled %} checked{% endif %} />
+                  <span class="fena-currency-card__identity"><strong>CZK</strong><span>Czech Koruna</span></span>
+                  <span class="fena-currency-card__region">Czech Republic</span>
+                </label>
+                <div class="fena-currency-card__bank" data-fena-currency-bank{% if not card.enabled %} hidden{% endif %}>
+                  <label for="fena_dropdown_czk">CZK receiver bank</label>
+                  <select id="fena_dropdown_czk" data-fena-currency-select="CZK">
+                    {% if card.id %}
+                    <option value="{{ card.id }}" data-name="{{ card.name }}" selected>{{ card.name|default(card.id) }}</option>
+                    {% else %}
+                    <option value="">Validate terminals to load CZK banks…</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </article>
+              {% set card = fena_currency_cards['RON'] %}
+              <article class="fena-currency-card{% if card.enabled %} is-enabled{% endif %}" data-fena-currency="RON">
+                <label class="fena-currency-card__toggle" for="fena_enable_ron">
+                  <input type="checkbox" id="fena_enable_ron" data-fena-currency-enable="RON" value="1"{% if card.enabled %} checked{% endif %} />
+                  <span class="fena-currency-card__identity"><strong>RON</strong><span>Romanian Leu</span></span>
+                  <span class="fena-currency-card__region">Romania</span>
+                </label>
+                <div class="fena-currency-card__bank" data-fena-currency-bank{% if not card.enabled %} hidden{% endif %}>
+                  <label for="fena_dropdown_ron">RON receiver bank</label>
+                  <select id="fena_dropdown_ron" data-fena-currency-select="RON">
+                    {% if card.id %}
+                    <option value="{{ card.id }}" data-name="{{ card.name }}" selected>{{ card.name|default(card.id) }}</option>
+                    {% else %}
+                    <option value="">Validate terminals to load RON banks…</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </article>
+              {% set card = fena_currency_cards['PLN'] %}
+              <article class="fena-currency-card{% if card.enabled %} is-enabled{% endif %}" data-fena-currency="PLN">
+                <label class="fena-currency-card__toggle" for="fena_enable_pln">
+                  <input type="checkbox" id="fena_enable_pln" data-fena-currency-enable="PLN" value="1"{% if card.enabled %} checked{% endif %} />
+                  <span class="fena-currency-card__identity"><strong>PLN</strong><span>Polish Złoty</span></span>
+                  <span class="fena-currency-card__region">Poland</span>
+                </label>
+                <div class="fena-currency-card__bank" data-fena-currency-bank{% if not card.enabled %} hidden{% endif %}>
+                  <label for="fena_dropdown_pln">PLN receiver bank</label>
+                  <select id="fena_dropdown_pln" data-fena-currency-select="PLN">
+                    {% if card.id %}
+                    <option value="{{ card.id }}" data-name="{{ card.name }}" selected>{{ card.name|default(card.id) }}</option>
+                    {% else %}
+                    <option value="">Validate terminals to load PLN banks…</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </article>
+              {% set card = fena_currency_cards['HUF'] %}
+              <article class="fena-currency-card{% if card.enabled %} is-enabled{% endif %}" data-fena-currency="HUF">
+                <label class="fena-currency-card__toggle" for="fena_enable_huf">
+                  <input type="checkbox" id="fena_enable_huf" data-fena-currency-enable="HUF" value="1"{% if card.enabled %} checked{% endif %} />
+                  <span class="fena-currency-card__identity"><strong>HUF</strong><span>Hungarian Forint</span></span>
+                  <span class="fena-currency-card__region">Hungary</span>
+                </label>
+                <div class="fena-currency-card__bank" data-fena-currency-bank{% if not card.enabled %} hidden{% endif %}>
+                  <label for="fena_dropdown_huf">HUF receiver bank</label>
+                  <select id="fena_dropdown_huf" data-fena-currency-select="HUF">
+                    {% if card.id %}
+                    <option value="{{ card.id }}" data-name="{{ card.name }}" selected>{{ card.name|default(card.id) }}</option>
+                    {% else %}
+                    <option value="">Validate terminals to load HUF banks…</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </article>
+              {% set card = fena_currency_cards['DKK'] %}
+              <article class="fena-currency-card{% if card.enabled %} is-enabled{% endif %}" data-fena-currency="DKK">
+                <label class="fena-currency-card__toggle" for="fena_enable_dkk">
+                  <input type="checkbox" id="fena_enable_dkk" data-fena-currency-enable="DKK" value="1"{% if card.enabled %} checked{% endif %} />
+                  <span class="fena-currency-card__identity"><strong>DKK</strong><span>Danish Krone</span></span>
+                  <span class="fena-currency-card__region">Denmark</span>
+                </label>
+                <div class="fena-currency-card__bank" data-fena-currency-bank{% if not card.enabled %} hidden{% endif %}>
+                  <label for="fena_dropdown_dkk">DKK receiver bank</label>
+                  <select id="fena_dropdown_dkk" data-fena-currency-select="DKK">
+                    {% if card.id %}
+                    <option value="{{ card.id }}" data-name="{{ card.name }}" selected>{{ card.name|default(card.id) }}</option>
+                    {% else %}
+                    <option value="">Validate terminals to load DKK banks…</option>
+                    {% endif %}
+                  </select>
+                </div>
+              </article>
+                </div>
+              </section>
+            </div>
+
+            <input type="hidden" name="payment_fena_enabled_currencies" id="payment_fena_enabled_currencies" value="{{ payment_fena_enabled_currencies }}" />
+            <input type="hidden" name="payment_fena_bank_gbp" id="payment_fena_bank_gbp" value="{{ payment_fena_bank_gbp }}" />
+            <input type="hidden" name="payment_fena_bank_gbp_name" id="payment_fena_bank_gbp_name" value="{{ payment_fena_bank_gbp_name }}" />
+            <input type="hidden" name="payment_fena_bank_eur" id="payment_fena_bank_eur" value="{{ payment_fena_bank_eur }}" />
+            <input type="hidden" name="payment_fena_bank_eur_name" id="payment_fena_bank_eur_name" value="{{ payment_fena_bank_eur_name }}" />
+            <input type="hidden" name="payment_fena_bank_sek" id="payment_fena_bank_sek" value="{{ payment_fena_bank_sek }}" />
+            <input type="hidden" name="payment_fena_bank_sek_name" id="payment_fena_bank_sek_name" value="{{ payment_fena_bank_sek_name }}" />
+            <input type="hidden" name="payment_fena_bank_czk" id="payment_fena_bank_czk" value="{{ payment_fena_bank_czk }}" />
+            <input type="hidden" name="payment_fena_bank_czk_name" id="payment_fena_bank_czk_name" value="{{ payment_fena_bank_czk_name }}" />
+            <input type="hidden" name="payment_fena_bank_ron" id="payment_fena_bank_ron" value="{{ payment_fena_bank_ron }}" />
+            <input type="hidden" name="payment_fena_bank_ron_name" id="payment_fena_bank_ron_name" value="{{ payment_fena_bank_ron_name }}" />
+            <input type="hidden" name="payment_fena_bank_pln" id="payment_fena_bank_pln" value="{{ payment_fena_bank_pln }}" />
+            <input type="hidden" name="payment_fena_bank_pln_name" id="payment_fena_bank_pln_name" value="{{ payment_fena_bank_pln_name }}" />
+            <input type="hidden" name="payment_fena_bank_huf" id="payment_fena_bank_huf" value="{{ payment_fena_bank_huf }}" />
+            <input type="hidden" name="payment_fena_bank_huf_name" id="payment_fena_bank_huf_name" value="{{ payment_fena_bank_huf_name }}" />
+            <input type="hidden" name="payment_fena_bank_dkk" id="payment_fena_bank_dkk" value="{{ payment_fena_bank_dkk }}" />
+            <input type="hidden" name="payment_fena_bank_dkk_name" id="payment_fena_bank_dkk_name" value="{{ payment_fena_bank_dkk_name }}" />
+            <input type="hidden" name="payment_fena_bank_accounts" id="payment_fena_bank_accounts" value="{{ payment_fena_bank_accounts }}" />
+            <input type="hidden" name="payment_fena_bank" id="payment_fena_bank" value="{{ payment_fena_bank }}" />
+            <input type="hidden" name="payment_fena_bank_id" id="payment_fena_bank_id" value="{{ payment_fena_bank_id }}" />
+            <input type="hidden" name="payment_fena_bank_name" id="payment_fena_bank_name" value="{{ payment_fena_bank_name }}" />
+          </div>
+        </div>
+
+        <div class="fena-card">
+          <div class="fena-card__header">
+            <div>
+              <h3 class="fena-card__title">Checkout display</h3>
+              <p class="fena-card__desc">How Fena appears to customers at checkout.</p>
+            </div>
+          </div>
+          <div class="fena-card__body">
+            <div class="fena-field-grid">
+              <div class="fena-field">
+                <label for="payment_fena_status">{{ entry_status }}</label>
+                <select name="payment_fena_status" id="payment_fena_status">
+                  {% if payment_fena_status %}
+                  <option value="1" selected="selected">{{ text_enabled }}</option>
+                  <option value="0">{{ text_disabled }}</option>
+                  {% else %}
+                  <option value="1">{{ text_enabled }}</option>
+                  <option value="0" selected="selected">{{ text_disabled }}</option>
+                  {% endif %}
+                </select>
+              </div>
+              <div class="fena-field">
+                <label for="payment_fena_sort_order">{{ entry_sort_order }}</label>
+                <input type="text" name="payment_fena_sort_order" id="payment_fena_sort_order" value="{{ payment_fena_sort_order }}" />
+              </div>
+              <div class="fena-field">
+                <label for="payment_fena_title">{{ text_title }}</label>
+                <input type="text" name="payment_fena_title" id="payment_fena_title" value="{{ payment_fena_title }}" />
+              </div>
+              <div class="fena-field">
+                <label for="payment_fena_description">{{ text_description }}</label>
+                <input type="text" name="payment_fena_description" id="payment_fena_description" value="{{ payment_fena_description }}" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fena-card">
+          <div class="fena-card__header">
+            <div>
+              <h3 class="fena-card__title">Order statuses</h3>
+              <p class="fena-card__desc">Map Fena payment events to OpenCart order statuses.</p>
+            </div>
+          </div>
+          <div class="fena-card__body">
+            <div class="fena-field-grid">
+              <div class="fena-field">
+                <label for="payment_fena_sent_status_id">{{ entry_order_status_sent }}</label>
+                <select name="payment_fena_sent_status_id" id="payment_fena_sent_status_id">
+                  {% for order_status in order_statuses %}
+                    {% if order_status.order_status_id == payment_fena_sent_status_id %}
+                    <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name }}</option>
+                    {% elseif order_status.name == 'Pending' and not payment_fena_sent_status_id %}
+                    <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name }}</option>
+                    {% else %}
+                    <option value="{{ order_status.order_status_id }}">{{ order_status.name }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="fena-field">
+                <label for="payment_fena_paid_status_id">{{ entry_order_status_paid }}</label>
+                <select name="payment_fena_paid_status_id" id="payment_fena_paid_status_id">
+                  {% for order_status in order_statuses %}
+                    {% if order_status.order_status_id == payment_fena_paid_status_id %}
+                    <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name }}</option>
+                    {% elseif order_status.name == 'Processing' and not payment_fena_paid_status_id %}
+                    <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name }}</option>
+                    {% else %}
+                    <option value="{{ order_status.order_status_id }}">{{ order_status.name }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="fena-field">
+                <label for="payment_fena_rejected_status_id">{{ entry_order_status_rejected }}</label>
+                <select name="payment_fena_rejected_status_id" id="payment_fena_rejected_status_id">
+                  {% for order_status in order_statuses %}
+                    {% if order_status.order_status_id == payment_fena_rejected_status_id %}
+                    <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name }}</option>
+                    {% else %}
+                    <option value="{{ order_status.order_status_id }}">{{ order_status.name }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="fena-field">
+                <label for="payment_fena_refunded_status_id">{{ entry_order_status_refunded }}</label>
+                <select name="payment_fena_refunded_status_id" id="payment_fena_refunded_status_id">
+                  {% for order_status in order_statuses %}
+                    {% if order_status.order_status_id == payment_fena_refunded_status_id %}
+                    <option value="{{ order_status.order_status_id }}" selected="selected">{{ order_status.name }}</option>
+                    {% else %}
+                    <option value="{{ order_status.order_status_id }}">{{ order_status.name }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+	const terminalIdField = document.getElementById('payment_fena_api');
+	const terminalSecretField = document.getElementById('payment_fena_secret');
+	const validateBtn = document.getElementById('fena-validate-terminals');
+	const statusEl = document.getElementById('fena-validate-status');
+	const currencyCodes = ['GBP','EUR','SEK','CZK','RON','PLN','HUF','DKK'];
+	const supportedCurrencies = new Set(currencyCodes);
+	const groupGbp = document.getElementById('fena-group-gbp');
+	const groupEu = document.getElementById('fena-group-eu');
+	const fieldEnabled = document.getElementById('payment_fena_enabled_currencies');
+	const fieldMap = document.getElementById('payment_fena_bank_accounts');
+	const fieldLegacyId = document.getElementById('payment_fena_bank_id');
+	const fieldLegacyBank = document.getElementById('payment_fena_bank');
+	const fieldLegacyName = document.getElementById('payment_fena_bank_name');
+	const currencyControls = {};
+	currencyCodes.forEach(function (currency) {
+		const key = currency.toLowerCase();
+		currencyControls[currency] = {
+			card: document.querySelector('[data-fena-currency="' + currency + '"]'),
+			checkbox: document.querySelector('[data-fena-currency-enable="' + currency + '"]'),
+			bank: document.querySelector('[data-fena-currency="' + currency + '"] [data-fena-currency-bank]'),
+			select: document.querySelector('[data-fena-currency-select="' + currency + '"]'),
+			fieldId: document.getElementById('payment_fena_bank_' + key),
+			fieldName: document.getElementById('payment_fena_bank_' + key + '_name')
+		};
+	});
+	const modeInputs = document.querySelectorAll('input[name="payment_fena_currency_mode"]');
+	let allBanks = [];
+
+	function setStatus(type, message) {
+		if (!statusEl) return;
+		statusEl.className = 'fena-status is-visible fena-status--' + type;
+		statusEl.textContent = message;
+	}
+	function clearStatus() {
+		if (!statusEl) return;
+		statusEl.className = 'fena-status';
+		statusEl.textContent = '';
+	}
+	function normalizeCurrency(account) {
+		const raw = account && account.currency != null ? String(account.currency).trim().toUpperCase() : '';
+		return raw !== '' ? raw : 'GBP';
+	}
+
+	function isSelectableBankAccount(account) {
+		const currency = normalizeCurrency(account);
+		if (currency === 'GBP') {
+			return true;
+		}
+				const consentId = account && account.consentID != null ? String(account.consentID).trim() : '';
+		const manuallyWhitelisted = Boolean(
+		    account && (account.isManuallyWhitelisted === true || account.isManuallyWhitelisted === 'true')
+		);
+		const createdManually = Boolean(
+		    account && String(account.creationType || '').toLowerCase() === 'manual'
+		);
+		const satisfied = Boolean(account && account.satisfiedFieldsForInternationalPayments === true);
+		return (consentId !== '' || manuallyWhitelisted || createdManually) && satisfied;
+	}
+
+	function formatBankLabel(account) {
+		const name = (account && account.name) ? String(account.name) : 'Unnamed account';
+		const currency = normalizeCurrency(account);
+		const type = account && account.identificationType ? String(account.identificationType) : '';
+		const parts = [name];
+		if (type === 'SORT_CODE_ACCOUNT_NUMBER') {
+			let sort = account.sortCode ? String(account.sortCode).replace(/\D+/g, '') : '';
+			if (sort.length === 6) parts.push(sort.slice(0, 2) + '-' + sort.slice(2, 4) + '-' + sort.slice(4, 6));
+			const acct = account.accountNumber ? String(account.accountNumber) : '';
+			if (acct) parts.push('····' + acct.slice(-4));
+		} else {
+			const country = account && account.countryCode ? String(account.countryCode).toUpperCase() : '';
+			if (country) parts.push(country);
+			parts.push(currency);
+		}
+		let label = parts.filter(Boolean).join(' · ');
+		if (account && (account.isSandbox || name.toLowerCase() === 'sandbox')) label += ' (Sandbox)';
+		return label;
+	}
+	function getMode() {
+		const checked = document.querySelector('input[name="payment_fena_currency_mode"]:checked');
+		return checked ? checked.value : 'uk';
+	}
+	function updatePanels() {
+		const mode = getMode();
+		if (groupGbp) groupGbp.hidden = mode === 'eur';
+		if (groupEu) groupEu.hidden = mode === 'uk';
+		currencyCodes.forEach(function (currency) {
+			const control = currencyControls[currency];
+			if (!control || !control.checkbox || !control.bank || !control.card) return;
+			const modeAllows = mode === 'auto' || (mode === 'uk' && currency === 'GBP') || (mode === 'eur' && currency !== 'GBP');
+			const enabled = modeAllows && control.checkbox.checked;
+			control.bank.hidden = !enabled;
+			control.card.classList.toggle('is-enabled', enabled);
+		});
+		syncHiddenFields();
+	}
+	function fillSelect(selectEl, accounts, selectedId) {
+		if (!selectEl) return;
+		selectEl.innerHTML = '';
+		const placeholder = document.createElement('option');
+		placeholder.value = '';
+		placeholder.text = accounts.length ? 'Select a bank account…' : 'No verified accounts for this currency';
+		selectEl.appendChild(placeholder);
+		accounts.forEach(function (item) {
+			const id = item.id || item._id || '';
+			if (!id) return;
+			const opt = document.createElement('option');
+			opt.value = id;
+			opt.text = formatBankLabel(item);
+			opt.dataset.name = item.name || '';
+			if (selectedId && selectedId === id) opt.selected = true;
+			selectEl.appendChild(opt);
+		});
+	}
+	function populateDropdowns() {
+		currencyCodes.forEach(function (currency) {
+			const control = currencyControls[currency];
+			if (!control || !control.select) return;
+			const accounts = allBanks.filter(function (account) { return normalizeCurrency(account) === currency; });
+			const selected = control.fieldId ? control.fieldId.value : '';
+			fillSelect(control.select, accounts, selected);
+			if (accounts.length === 1 && !selected) control.select.value = accounts[0].id || accounts[0]._id || '';
+		});
+		syncHiddenFields();
+	}
+	function syncHiddenFields() {
+		const mode = getMode();
+		const map = {};
+		const enabled = [];
+		const names = {};
+		currencyCodes.forEach(function (currency) {
+			const control = currencyControls[currency];
+			if (!control) return;
+			const modeAllows = mode === 'auto' || (mode === 'uk' && currency === 'GBP') || (mode === 'eur' && currency !== 'GBP');
+			const isEnabled = Boolean(modeAllows && control.checkbox && control.checkbox.checked);
+			const selected = control.select && control.select.options ? control.select.options[control.select.selectedIndex] : null;
+			const id = isEnabled && control.select ? (control.select.value || '') : '';
+			const name = selected && selected.dataset ? (selected.dataset.name || selected.text || '') : '';
+			if (control.fieldId) control.fieldId.value = id;
+			if (control.fieldName) control.fieldName.value = id ? name : '';
+			if (isEnabled) enabled.push(currency);
+			if (id) { map[currency] = id; names[currency] = name; }
+		});
+		if (fieldEnabled) fieldEnabled.value = JSON.stringify(enabled);
+		if (fieldMap) fieldMap.value = JSON.stringify(map);
+		const legacyCurrency = mode === 'eur'
+			? enabled.find(function (currency) { return currency !== 'GBP' && map[currency]; })
+			: (map.GBP ? 'GBP' : enabled.find(function (currency) { return map[currency]; }));
+		if (fieldLegacyId) fieldLegacyId.value = legacyCurrency ? map[legacyCurrency] : '';
+		if (fieldLegacyBank) fieldLegacyBank.value = legacyCurrency ? map[legacyCurrency] : '';
+		if (fieldLegacyName) fieldLegacyName.value = legacyCurrency ? (names[legacyCurrency] || '') : '';
+	}
+	async function fetchAllBankPages(id, secret) {
+		const docs = [];
+		let page = 1;
+		while (true) {
+			const url = 'https://epos.api.fena.co/open/company/bank-accounts/list?page=' + page + '&limit=25';
+			const response = await fetch(url, { headers: { 'integration-id': id, 'secret-key': secret } });
+			if (!response.ok) throw new Error('Invalid credentials or unable to reach Fena. Check your Integration ID and Secret.');
+			const result = await response.json();
+			const batch = (result && result.data && Array.isArray(result.data.docs)) ? result.data.docs : [];
+			if (batch.length === 0) break;
+			docs.push.apply(docs, batch);
+			if (batch.length < 25) break;
+			page += 1;
+			if (page > 50) break;
+		}
+		return docs;
+	}
+	async function validateAndFetchBanks() {
+		if (!terminalIdField || !terminalSecretField) return;
+		const id = (terminalIdField.value || '').trim();
+		const secret = (terminalSecretField.value || '').trim();
+		if (!id || !secret) { setStatus('err', 'Please enter both Integration ID and Secret.'); return; }
+		validateBtn.classList.add('is-loading');
+		validateBtn.disabled = true;
+		clearStatus();
+		try {
+			const docs = await fetchAllBankPages(id, secret);
+			const verified = docs.filter(function (item) { return item && item.status === 'verified'; });
+			allBanks = verified.filter(function (item) {
+		return supportedCurrencies.has(normalizeCurrency(item)) && isSelectableBankAccount(item);
+	});
+			populateDropdowns();
+			updatePanels();
+			if (allBanks.length === 0) {
+				setStatus('err', 'Terminals validated, but no verified accounts for the supported currencies were returned.');
+				return;
+			}
+			const summary = currencyCodes.map(function (currency) {
+				const count = allBanks.filter(function (account) { return normalizeCurrency(account) === currency; }).length;
+				return count ? (count + ' ' + currency) : '';
+			}).filter(Boolean);
+			setStatus('ok', 'Terminals validated. Loaded ' + allBanks.length + ' account(s): ' + summary.join(', ') + '.');
+		} catch (error) {
+			setStatus('err', error.message || 'Failed to validate terminals.');
+		} finally {
+			validateBtn.classList.remove('is-loading');
+			validateBtn.disabled = false;
+		}
+	}
+	if (validateBtn) validateBtn.addEventListener('click', validateAndFetchBanks);
+	modeInputs.forEach(function (input) { input.addEventListener('change', updatePanels); });
+	currencyCodes.forEach(function (currency) {
+		const control = currencyControls[currency];
+		if (control && control.checkbox) control.checkbox.addEventListener('change', updatePanels);
+		if (control && control.select) control.select.addEventListener('change', syncHiddenFields);
+	});
+	document.querySelectorAll('.fena-copy-btn').forEach(function (btn) {
+		btn.addEventListener('click', async function () {
+			const value = btn.getAttribute('data-copy') || '';
+			const original = btn.textContent;
+			try {
+				if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(value);
+				else {
+					const ta = document.createElement('textarea');
+					ta.value = value;
+					document.body.appendChild(ta);
+					ta.select();
+					document.execCommand('copy');
+					document.body.removeChild(ta);
+				}
+				btn.textContent = 'Copied';
+				setTimeout(function () { btn.textContent = original; }, 1400);
+			} catch (e) {
+				btn.textContent = 'Failed';
+				setTimeout(function () { btn.textContent = original; }, 1400);
+			}
+		});
+	});
+	const form = document.getElementById('form-payment');
+	if (form) {
+		form.addEventListener('submit', function () { syncHiddenFields(); });
+	}
+	updatePanels();
+})();
+
+</script>
+{{ footer }}
